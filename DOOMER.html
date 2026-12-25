@@ -1,0 +1,749 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOOMER — Your Internet</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root{
+ --bg:#090910;--panel:#13131e;--panel2:#1b1a28;
+ --line:#29283a;--text:#f5f2fc;--muted:#9996aa;
+ --purple:#b49aff;--pink:#efa8d6;--green:#7be0b2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.13)}
+.hidden{display:none!important}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif}
+p{line-height:1.5}
+.muted{color:var(--muted)}
+.small{font-size:11px;color:var(--muted)}
+.eyebrow{font-size:10px;letter-spacing:2.5px;color:var(--purple);font-weight:bold}
+.primary,.secondary{border-radius:12px;padding:12px 17px;font-weight:700;border:0}
+.primary{background:linear-gradient(110deg,var(--purple),var(--pink));color:#171020}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+input,textarea,select{background:#0b0b13;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+label{display:block;font-size:13px;margin:14px 0 7px}
+.screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#302044,#11101b 45%,#090910 80%)}
+.auth-card{width:min(100%,440px);padding:32px;border-radius:24px;border:1px solid var(--line);background:#12121bea;box-shadow:0 25px 90px #0008}
+.auth-card h1,.auth-card h2{text-align:center}
+.logo{width:55px;height:55px;border-radius:18px;background:linear-gradient(135deg,var(--purple),var(--pink));color:#171020;display:grid;place-items:center;font:700 30px 'Space Grotesk';margin:0 auto 18px}
+.welcome-art{height:160px;display:grid;place-items:center;position:relative}
+.big-d{font:700 85px 'Space Grotesk';color:var(--purple);text-shadow:0 0 45px #a78bfa88;animation:float 3s infinite}
+.orbit{position:absolute;width:145px;height:145px;border:1px dashed #b49aff77;border-radius:50%;animation:spin 14s linear infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.auth-card .primary,.auth-card .secondary{width:100%;margin-top:9px}
+.captcha{background:#201d2c;border:1px dashed #8d79bc;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.terms{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--muted)}
+.terms input{width:auto;margin-top:4px}
+.message{font-size:12px;color:var(--pink);min-height:18px}
+.linkbtn{border:0;background:none;color:var(--purple)}
+#app{min-height:100vh}
+header{height:65px;position:sticky;top:0;background:#0d0c14ed;backdrop-filter:blur(15px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:5}
+.wordmark{font:700 23px 'Space Grotesk';letter-spacing:1px}
+.wordmark span{color:var(--purple)}
+.header-right{display:flex;align-items:center;gap:12px;font-size:12px}
+.layout{display:flex;max-width:1450px;margin:auto;min-height:calc(100vh - 65px)}
+.sidebar{width:220px;flex-shrink:0;padding:20px 13px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.nav{padding:13px;border:0;background:transparent;color:var(--muted);border-radius:11px;text-align:left}
+.nav.active,.nav:hover{background:#262137;color:#e1d4ff}
+.nav span{margin-left:10px}
+.main{width:100%;max-width:950px;padding:32px;margin:auto}
+.page{animation:appear .3s}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.heading{margin-bottom:25px}
+.heading h1{font-size:38px;margin:5px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px;margin-bottom:15px}
+.empty{text-align:center;padding:65px 20px}
+.empty .symbol{font-size:50px;color:var(--purple)}
+.post{padding:18px}
+.post-top{display:flex;align-items:center;gap:10px}
+.avatar{width:39px;height:39px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--pink));color:#171020;border-radius:14px;font-weight:900}
+.post-image{width:100%;max-height:400px;object-fit:cover;border-radius:12px;margin-top:13px}
+.post-actions{display:flex;gap:10px;margin-top:13px}
+.post-actions button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 13px}
+.liked{color:#ff8dbd!important}
+.dori-head{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:15px}
+.dori-avatar{width:43px;height:43px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,var(--purple),var(--pink));color:#171020;font-weight:900;font-size:22px}
+.chat{height:350px;overflow-y:auto;padding:17px;display:flex;flex-direction:column;gap:12px}
+.bubble{max-width:85%;padding:12px 15px;border-radius:15px;font-size:14px;white-space:pre-wrap;line-height:1.5}
+.bot{background:#252136;align-self:flex-start}
+.me{background:#55447c;align-self:flex-end}
+.compose{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.compose textarea{resize:none;min-height:45px}
+.compose button{width:48px;border:0;border-radius:12px;background:var(--purple);font-size:20px}
+.suggestions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.suggestions button{border:1px solid var(--line);background:#211e2d;color:#d5c6fa;border-radius:20px;padding:7px 10px;font-size:11px}
+.forums{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.forum{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:14px}
+.forum-icon{font-size:27px}
+.profile-banner{height:125px;border-radius:14px;background:linear-gradient(110deg,#47345e,#a76d9b,#34304d)}
+.profile-avatar{width:75px;height:75px;border:5px solid var(--panel);border-radius:24px;margin-top:-38px;position:relative;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;color:#171020;font-size:30px;font-weight:900}
+.studio-preview{width:100%;max-width:500px;border-radius:13px;margin-top:14px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.filter-row button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 11px;border-radius:9px}
+.heart-pop{position:fixed;pointer-events:none;font-size:27px;animation:heart .8s forwards;z-index:10}
+@keyframes heart{to{transform:translateY(-70px) scale(1.8);opacity:0}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#29233b;border:1px solid var(--line);border-radius:12px;padding:12px 18px;z-index:20}
+@media(max-width:700px){
+ .layout{display:block}
+ .sidebar{width:100%;height:auto;flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid var(--line);padding:7px}
+ .nav{white-space:nowrap;padding:10px}
+ .nav span{margin-left:4px}
+ .main{padding:20px 13px}
+ .heading h1{font-size:31px}
+ .auth-card{padding:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome" class="screen">
+ <div class="auth-card" style="text-align:center">
+  <div class="logo">D</div>
+  <p class="eyebrow">A DIFFERENT KIND OF SOCIAL SPACE</p>
+  <h1>Welcome to <span style="color:var(--purple)">DOOMER.</span></h1>
+  <p class="muted">Your interests. Your people. Your corner of the internet.</p>
+  <div class="welcome-art"><div class="orbit"></div><div class="big-d">D.</div></div>
+  <button class="primary" onclick="showAuth('signup')">Create an account</button>
+  <button class="secondary" onclick="showAuth('login')">I already have an account</button>
+  <p class="small">13+ only. By continuing, you agree to our community guidelines and terms.</p>
+ </div>
+</div>
+
+<!-- SIGNUP / LOGIN -->
+<div id="auth" class="screen hidden">
+ <div class="auth-card">
+  <button class="linkbtn" onclick="goWelcome()">← Back</button>
+  <div class="logo">D</div>
+  <h2 id="authTitle">Create your account</h2>
+  <p class="muted" style="text-align:center" id="authSubtitle">Join the DOOMER community.</p>
+  <form id="authForm">
+   <div id="nameWrap"><label>Display name</label><input id="displayName" maxlength="30" placeholder="What should we call you?"></div>
+   <label>Email address</label>
+   <input id="email" type="email" placeholder="you@example.com" required>
+   <label>Password</label>
+   <input id="password" type="password" minlength="8" placeholder="At least 8 characters" required>
+   <div id="captchaWrap">
+    <label>Human verification</label>
+    <div class="captcha"><strong id="captchaQuestion"></strong><button type="button" class="linkbtn" onclick="newCaptcha()">↻</button></div>
+    <label>Your answer</label>
+    <input id="captchaAnswer" type="number" placeholder="Solve the question">
+   </div>
+   <div id="termsWrap">
+    <label class="terms"><input id="terms" type="checkbox"><span>I agree to the Terms and Community Guidelines.</span></label>
+   </div>
+   <button class="primary" id="authButton" type="submit">Create account</button>
+   <p class="message" id="authMessage"></p>
+  </form>
+  <p class="small" style="text-align:center"><span id="switchText">Already have an account?</span> <button class="linkbtn" onclick="toggleAuth()" id="switchButton">Log in</button></p>
+  <p class="small">Demo mode: real email verification and secure accounts require a connected server.</p>
+ </div>
+</div>
+
+<!-- EMAIL VERIFICATION MESSAGE -->
+<div id="verify" class="screen hidden">
+ <div class="auth-card" style="text-align:center">
+  <div class="logo">✉</div>
+  <h2>Check your email</h2>
+  <p class="muted">Your signup request is ready. Real email verification must be enabled on the DOOMER server before your account can be activated.</p>
+  <p id="verifyEmail" class="small"></p>
+  <button class="secondary" onclick="showAuth('login')">Back to login</button>
+ </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+ <header>
+  <div class="wordmark">DOOMER<span>.</span></div>
+  <div class="header-right"><span id="headerName">Welcome</span><button class="secondary" onclick="logout()">Log out ↗</button></div>
+ </header>
+
+ <div class="layout">
+  <aside class="sidebar">
+   <button class="nav active" onclick="page('home',this)">⌂ <span>Home</span></button>
+   <button class="nav" onclick="page('dori',this)">✦ <span>DORI AI</span></button>
+   <button class="nav" onclick="page('forums',this)">▤ <span>Forums</span></button>
+   <button class="nav" onclick="page('create',this)">＋ <span>Create</span></button>
+   <button class="nav" onclick="page('profile',this)">◉ <span>Profile</span></button>
+   <button class="nav" onclick="page('settings',this)">⚙ <span>Settings</span></button>
+   <div style="margin-top:auto"><p class="small">YOUR SPACE. YOUR RULES.</p></div>
+  </aside>
+
+  <main class="main">
+
+   <!-- HOME -->
+   <section id="home" class="page">
+    <div class="heading">
+     <p class="eyebrow">YOUR CORNER OF THE INTERNET</p>
+     <h1>Your feed.</h1>
+     <p class="muted">Discover something new.</p>
+    </div>
+    <div id="feed"></div>
+    <div class="card empty" id="emptyFeed">
+     <div class="symbol">✧</div>
+     <h2>It's quiet in here.</h2>
+     <p class="muted">No posts yet. Start the DOOMER community with your first post.</p>
+     <button class="primary" onclick="page('create')">Create your first post</button>
+    </div>
+   </section>
+
+   <!-- DORI -->
+   <section id="dori" class="page hidden">
+    <div class="heading">
+     <p class="eyebrow">YOUR AI COMPANION</p>
+     <h1>Meet DORI<span style="color:var(--green)"> ●</span></h1>
+     <p class="muted">Questions, memes, ideas, stories, research and more.</p>
+    </div>
+    <div class="card">
+     <div class="dori-head"><div class="dori-avatar">D</div><div><strong>DORI</strong><div class="small">AI ASSISTANT</div></div><button class="linkbtn" style="margin-left:auto" onclick="clearChat()">New chat ↗</button></div>
+     <div id="chat" class="chat"><div class="bubble bot">Heyyy! I'm DORI ✨ Ask me anything. What are we getting into today?</div></div>
+     <div class="suggestions">
+      <button onclick="suggest('Tell me the funniest memes and trends.')">😂 Memes</button>
+      <button onclick="suggest('Give me a creepy mystery to investigate.')">👻 Mystery</button>
+      <button onclick="suggest('Tell me something interesting about space.')">🌌 Space</button>
+      <button onclick="suggest('Give me a story idea.')">📖 Story ideas</button>
+     </div>
+     <div class="compose"><textarea id="chatInput" placeholder="Ask DORI anything..." rows="1" onkeydown="chatKey(event)"></textarea><button onclick="askDori()">➤</button></div>
+     <p class="small">DORI uses your connected AI backend when configured. AI responses can sometimes be incorrect.</p>
+    </div>
+    <div class="card">
+     <p class="eyebrow">DORI CREATIVE STUDIO</p>
+     <h2>Imagine it. Create it.</h2>
+     <p class="muted">Describe a picture you want DORI to generate.</p>
+     <textarea id="imagePrompt" rows="3" placeholder="A beautiful anime city at night, rain, glowing signs..."></textarea>
+     <button class="primary" onclick="generateImage()" id="imageButton">✦ Generate picture</button>
+     <p class="message" id="imageMessage"></p>
+     <div id="imageResult"></div>
+    </div>
+   </section>
+
+   <!-- FORUMS -->
+   <section id="forums" class="page hidden">
+    <div class="heading"><p class="eyebrow">COMMUNITY DISCUSSIONS</p><h1>Forums.</h1><p class="muted">Find your people.</p></div>
+    <div class="forums" id="forumGrid"></div>
+    <div class="card" style="margin-top:18px">
+     <h2>Start a discussion</h2>
+     <label>Choose a category</label>
+     <select id="forumCategory"><option>General</option><option>News</option><option>Gaming</option><option>Mystery & Horror</option><option>Anime & Manga</option><option>Art</option><option>Food</option></select>
+     <label>Discussion title</label><input id="forumTitle" placeholder="What's on your mind?">
+     <label>Your message</label><textarea id="forumBody" rows="3" placeholder="Start the conversation..."></textarea>
+     <button class="primary" onclick="createThread()">Publish discussion</button>
+     <p id="forumMessage" class="message"></p>
+    </div>
+    <div id="threads"></div>
+   </section>
+
+   <!-- CREATE -->
+   <section id="create" class="page hidden">
+    <div class="heading"><p class="eyebrow">MAKE SOMETHING</p><h1>Create.</h1></div>
+    <div class="card">
+     <h2>Create a post</h2>
+     <textarea id="postText" rows="4" placeholder="What's happening?"></textarea>
+     <label>Add a picture</label>
+     <input type="file" id="postImage" accept="image/*">
+     <div class="filter-row">
+      <button onclick="setFilter('none')">Normal</button>
+      <button onclick="setFilter('grayscale(1)')">B&W</button>
+      <button onclick="setFilter('sepia(.7)')">Vintage</button>
+      <button onclick="setFilter('saturate(1.8)')">Vibrant</button>
+      <button onclick="setFilter('contrast(1.3)')">Contrast</button>
+     </div>
+     <img id="photoPreview" class="studio-preview hidden">
+     <label>Sound (optional)</label>
+     <input type="file" id="postSound" accept="audio/*">
+     <p class="small">Only upload sounds you have permission to use.</p>
+     <button class="primary" onclick="publishPost()">Publish post</button>
+     <p id="postMessage" class="message"></p>
+    </div>
+   </section>
+
+   <!-- PROFILE -->
+   <section id="profile" class="page hidden">
+    <div class="heading"><p class="eyebrow">YOUR ACCOUNT</p><h1>Your profile.</h1></div>
+    <div class="card">
+     <div class="profile-banner"></div>
+     <div class="profile-avatar" id="profileAvatar">D</div>
+     <h2 id="profileDisplay">DOOMER User</h2>
+     <p class="muted" id="profileHandle">@user</p>
+     <p id="profileBio">Just joined DOOMER.</p>
+     <p class="small" id="profileEmail"></p>
+     <button class="secondary" onclick="editProfile()">Edit profile</button>
+     <button class="secondary" onclick="copyProfile()">Copy profile link</button>
+    </div>
+    <div class="card">
+     <h3>Your posts</h3>
+     <div id="myPosts" class="muted">You haven't posted anything yet.</div>
+    </div>
+   </section>
+
+   <!-- SETTINGS -->
+   <section id="settings" class="page hidden">
+    <div class="heading"><p class="eyebrow">YOUR EXPERIENCE</p><h1>Settings.</h1></div>
+    <div class="card">
+     <h2>Content preferences</h2>
+     <p class="muted">Choose the content experience you prefer. These are preferences, not verified age restrictions.</p>
+     <label>Content preference</label>
+     <select id="ageSetting" onchange="saveSetting()">
+      <option value="13-15">13–15: Age-appropriate content</option>
+      <option value="16-17">16–17: Teen content</option>
+      <option value="18+">18+: Adult account preference</option>
+     </select>
+     <p class="small">DOOMER is 13+ and does not permit users under 13. Age settings do not bypass safety rules.</p>
+    </div>
+    <div class="card">
+     <h2>About DOOMER</h2>
+     <p class="muted">Your interests. Your people. Your corner of the internet.</p>
+     <p class="small">Local Chromebook demo. Data stays in this browser. It is not yet a shared public social network.</p>
+    </div>
+   </section>
+  </main>
+ </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// =========================================
+// DOOMER CONFIGURATION
+// =========================================
+
+// Add your deployed backend URL here when ready.
+// Example: https://your-doomer-server.example
+const API_URL = "https://doomer-backend-1.onrender.com";
+
+// Local demo data
+let user = null;
+let authMode = "signup";
+let captchaCorrect = 0;
+let posts = JSON.parse(localStorage.getItem("doomer_posts") || "[]");
+let threads = JSON.parse(localStorage.getItem("doomer_threads") || "[]");
+let chatHistory = [];
+let selectedFilter = "none";
+let selectedImage = "";
+let selectedSound = "";
+let busy = false;
+
+// =========================================
+// NAVIGATION
+// =========================================
+
+function hideAll(){
+ ["welcome","auth","verify","app"].forEach(id =>
+  document.getElementById(id).classList.add("hidden")
+ );
+}
+function goWelcome(){hideAll();document.getElementById("welcome").classList.remove("hidden")}
+function showAuth(mode){
+ hideAll();
+ document.getElementById("auth").classList.remove("hidden");
+ authMode=mode;
+ updateAuth();
+ newCaptcha();
+}
+function updateAuth(){
+ let signup=authMode==="signup";
+ document.getElementById("authTitle").textContent=signup?"Create your account":"Welcome back";
+ document.getElementById("authSubtitle").textContent=signup?"Join the DOOMER community.":"Log in to your account.";
+ document.getElementById("nameWrap").classList.toggle("hidden",!signup);
+ document.getElementById("captchaWrap").classList.toggle("hidden",!signup);
+ document.getElementById("termsWrap").classList.toggle("hidden",!signup);
+ document.getElementById("terms").required=signup;
+ document.getElementById("captchaAnswer").required=signup;
+ document.getElementById("authButton").textContent=signup?"Create account":"Log in";
+ document.getElementById("switchText").textContent=signup?"Already have an account?":"New to DOOMER?";
+ document.getElementById("switchButton").textContent=signup?"Log in":"Sign up";
+ document.getElementById("authMessage").textContent="";
+}
+function toggleAuth(){authMode=authMode==="signup"?"login":"signup";updateAuth()}
+function page(name,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(name).classList.remove("hidden");
+ document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+ if(button)button.classList.add("active");
+ else{
+  let b=[...document.querySelectorAll(".nav")].find(n=>n.getAttribute("onclick")?.includes("'"+name+"'"));
+  if(b)b.classList.add("active");
+ }
+}
+
+// =========================================
+// CAPTCHA
+// =========================================
+
+function newCaptcha(){
+ let a=Math.floor(Math.random()*8)+2;
+ let b=Math.floor(Math.random()*8)+2;
+ captchaCorrect=a+b;
+ document.getElementById("captchaQuestion").textContent=`${a} + ${b} = ?`;
+ document.getElementById("captchaAnswer").value="";
+}
+
+// =========================================
+// DEMO ACCOUNT SYSTEM
+// =========================================
+
+// IMPORTANT: This is a local demonstration, NOT secure authentication.
+// Do not use it for real passwords or public accounts.
+// Real accounts need a backend, password hashing and email verification.
+
+document.getElementById("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ let email=document.getElementById("email").value.trim().toLowerCase();
+ let password=document.getElementById("password").value;
+ let name=document.getElementById("displayName").value.trim();
+ let message=document.getElementById("authMessage");
+
+ if(authMode==="signup"){
+  if(password.length<8){message.textContent="Password needs at least 8 characters.";return}
+  if(Number(document.getElementById("captchaAnswer").value)!==captchaCorrect){
+   message.textContent="Wrong CAPTCHA answer. Try again.";newCaptcha();return;
+  }
+  if(!document.getElementById("terms").checked){message.textContent="Please accept the guidelines.";return}
+
+  if(API_URL){
+   try{
+    let r=await fetch(API_URL+"/api/auth/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({displayName:name,email,password})});
+    let d=await r.json();
+    if(!r.ok)throw Error(d.error||"Signup failed");
+    hideAll();document.getElementById("verify").classList.remove("hidden");
+    document.getElementById("verifyEmail").textContent=email;
+    return;
+   }catch(err){message.textContent=err.message;return}
+  }
+
+  let accounts=JSON.parse(localStorage.getItem("doomer_demo_accounts")||"[]");
+  if(accounts.some(a=>a.email===email)){message.textContent="This email is already registered in this browser.";return}
+  // Demo only: never store real passwords this way.
+  accounts.push({email,password,name});
+  localStorage.setItem("doomer_demo_accounts",JSON.stringify(accounts));
+  user={email,name};
+  localStorage.setItem("doomer_user",JSON.stringify(user));
+  toast("Demo account created! Email verification is not active.");
+  openApp();
+
+ }else{
+  if(API_URL){
+   try{
+    let r=await fetch(API_URL+"/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({email,password})});
+    let d=await r.json();
+    if(!r.ok)throw Error(d.error||"Login failed");
+    user=d.user||{email,name:d.displayName};
+    openApp();return;
+   }catch(err){message.textContent=err.message;return}
+  }
+
+  let accounts=JSON.parse(localStorage.getItem("doomer_demo_accounts")||"[]");
+  let account=accounts.find(a=>a.email===email&&a.password===password);
+  if(!account){message.textContent="Incorrect email or password.";return}
+  user={email:account.email,name:account.name};
+  localStorage.setItem("doomer_user",JSON.stringify(user));
+  openApp();
+ }
+});
+
+// =========================================
+// APP START / PROFILE
+// =========================================
+
+function openApp(){
+ hideAll();
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("headerName").textContent=user.name||"DOOMER User";
+ document.getElementById("profileDisplay").textContent=user.name||"DOOMER User";
+ document.getElementById("profileEmail").textContent=user.email;
+ document.getElementById("profileAvatar").textContent=(user.name||"D")[0].toUpperCase();
+ document.getElementById("profileHandle").textContent="@"+(user.handle||"newuser");
+ history.replaceState(null,"",location.pathname+"#"+encodeURIComponent(user.handle||"newuser"));
+ renderFeed();renderThreads();renderForums();renderMyPosts();
+ page("home");
+}
+function logout(){
+ user=null;
+ localStorage.removeItem("doomer_user");
+ goWelcome();
+}
+function editProfile(){
+ let name=prompt("Display name:",user.name||"");
+ if(name===null)return;
+ let handle=prompt("Username (no spaces):",user.handle||"newuser");
+ if(handle===null)return;
+ let bio=prompt("Write a short bio:",user.bio||"Just joined DOOMER.");
+ if(bio===null)return;
+ user.name=name.trim()||"DOOMER User";
+ user.handle=handle.trim().replace(/\s+/g,"").replace(/^@/,"")||"newuser";
+ user.bio=bio;
+ localStorage.setItem("doomer_user",JSON.stringify(user));
+ document.getElementById("profileDisplay").textContent=user.name;
+ document.getElementById("headerName").textContent=user.name;
+ document.getElementById("profileHandle").textContent="@"+user.handle;
+ document.getElementById("profileBio").textContent=user.bio;
+ history.replaceState(null,"",location.pathname+"#"+encodeURIComponent(user.handle));
+ toast("Profile updated!");
+}
+function copyProfile(){
+ let url=location.origin+location.pathname+"#"+encodeURIComponent(user.handle||"newuser");
+ navigator.clipboard?.writeText(url).then(()=>toast("Profile link copied!")).catch(()=>toast(url));
+}
+
+// =========================================
+// POSTS AND FEED
+// =========================================
+
+document.getElementById("postImage").addEventListener("change",e=>{
+ let file=e.target.files[0];
+ if(!file)return;
+ let reader=new FileReader();
+ reader.onload=()=>{
+  selectedImage=reader.result;
+  let preview=document.getElementById("photoPreview");
+  preview.src=selectedImage;
+  preview.style.filter=selectedFilter;
+  preview.classList.remove("hidden");
+ };
+ reader.readAsDataURL(file);
+});
+document.getElementById("postSound").addEventListener("change",e=>{
+ let file=e.target.files[0];
+ if(!file){selectedSound="";return}
+ if(file.size>5*1024*1024){toast("Sound must be under 5MB.");e.target.value="";return}
+ let reader=new FileReader();
+ reader.onload=()=>selectedSound=reader.result;
+ reader.readAsDataURL(file);
+});
+function setFilter(filter){
+ selectedFilter=filter;
+ document.getElementById("photoPreview").style.filter=filter;
+}
+function publishPost(){
+ let text=document.getElementById("postText").value.trim();
+ if(!text&&!selectedImage){toast("Write something or add a picture.");return}
+ let post={
+  id:Date.now(),name:user.name,handle:user.handle||"newuser",
+  text,image:selectedImage,sound:selectedSound,filter:selectedFilter,
+  likes:0,liked:false,email:user.email
+ };
+ posts.unshift(post);
+ savePosts();
+ document.getElementById("postText").value="";
+ document.getElementById("postImage").value="";
+ document.getElementById("postSound").value="";
+ document.getElementById("photoPreview").classList.add("hidden");
+ selectedImage="";selectedSound="";selectedFilter="none";
+ renderFeed();renderMyPosts();
+ toast("Your post has been published!");
+ page("home");
+}
+function savePosts(){
+ try{localStorage.setItem("doomer_posts",JSON.stringify(posts))}
+ catch(e){toast("Storage is full. Try a smaller picture.");}
+}
+function renderFeed(){
+ let feed=document.getElementById("feed");
+ feed.innerHTML="";
+ document.getElementById("emptyFeed").classList.toggle("hidden",posts.length>0);
+ posts.forEach(p=>{
+  let card=document.createElement("article");
+  card.className="card post";
+  let top=document.createElement("div");top.className="post-top";
+  let avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=(p.name||"D")[0].toUpperCase();
+  let info=document.createElement("div");
+  let strong=document.createElement("strong");strong.textContent=p.name||"DOOMER user";
+  let handle=document.createElement("div");handle.className="small";handle.textContent="@"+(p.handle||"user");
+  info.append(strong,handle);top.append(avatar,info);card.append(top);
+  let body=document.createElement("p");body.textContent=p.text||"";card.append(body);
+  if(p.image){
+   let img=document.createElement("img");img.src=p.image;img.className="post-image";img.style.filter=p.filter||"none";card.append(img);
+  }
+  if(p.sound){
+   let audio=document.createElement("audio");audio.controls=true;audio.src=p.sound;audio.style.width="100%";card.append(audio);
+  }
+  let actions=document.createElement("div");actions.className="post-actions";
+  let like=document.createElement("button");
+  like.className=p.liked?"liked":"";
+  like.textContent=(p.liked?"♥":"♡")+" "+p.likes;
+  like.onclick=()=>toggleLike(p.id,like);
+  actions.append(like);
+  let share=document.createElement("button");share.textContent="↗ Share";
+  share.onclick=()=>{navigator.clipboard?.writeText(p.text||"DOOMER post").then(()=>toast("Copied!")).catch(()=>toast("Unable to copy."))};
+  actions.append(share);card.append(actions);feed.append(card);
+ });
+}
+function toggleLike(id,button){
+ let p=posts.find(x=>x.id===id);
+ if(!p)return;
+ p.liked=!p.liked;
+ p.likes=Math.max(0,p.likes+(p.liked?1:-1));
+ button.classList.toggle("liked",p.liked);
+ button.textContent=(p.liked?"♥":"♡")+" "+p.likes;
+ if(p.liked){
+  let heart=document.createElement("div");heart.className="heart-pop";heart.textContent="💗";
+  heart.style.left="50%";heart.style.top="65%";document.body.append(heart);
+  setTimeout(()=>heart.remove(),850);
+ }
+ savePosts();
+}
+function renderMyPosts(){
+ let mine=posts.filter(p=>p.email===user.email);
+ document.getElementById("myPosts").textContent=mine.length?mine.length+" post(s) published.":"You haven't posted anything yet.";
+}
+
+// =========================================
+// FORUMS
+// =========================================
+
+const categories=[
+ ["📰","News","Current events and discussions."],
+ ["🎮","Gaming","Games, theories and recommendations."],
+ ["👻","Mystery & Horror","Unsolved mysteries and scary stories."],
+ ["🎨","Art","Art, design and creativity."],
+ ["🍜","Food","Recipes and food discussions."],
+ ["💬","General","Talk about your interests."]
+];
+function renderForums(){
+ let grid=document.getElementById("forumGrid");grid.innerHTML="";
+ categories.forEach(c=>{
+  let box=document.createElement("div");box.className="forum";
+  let icon=document.createElement("div");icon.className="forum-icon";icon.textContent=c[0];
+  let title=document.createElement("h3");title.textContent=c[1];
+  let desc=document.createElement("p");desc.className="small";desc.textContent=c[2];
+  box.append(icon,title,desc);grid.append(box);
+ });
+}
+function createThread(){
+ let title=document.getElementById("forumTitle").value.trim();
+ let body=document.getElementById("forumBody").value.trim();
+ if(!title||!body){document.getElementById("forumMessage").textContent="Fill in both fields.";return}
+ threads.unshift({id:Date.now(),title,body,category:document.getElementById("forumCategory").value,name:user.name});
+ try{localStorage.setItem("doomer_threads",JSON.stringify(threads))}
+ catch(e){toast("Storage full.");return}
+ document.getElementById("forumTitle").value="";
+ document.getElementById("forumBody").value="";
+ document.getElementById("forumMessage").textContent="Discussion published!";
+ renderThreads();
+}
+function renderThreads(){
+ let area=document.getElementById("threads");area.innerHTML="";
+ threads.forEach(t=>{
+  let box=document.createElement("div");box.className="card";
+  let cat=document.createElement("p");cat.className="eyebrow";cat.textContent=t.category;
+  let title=document.createElement("h3");title.textContent=t.title;
+  let body=document.createElement("p");body.textContent=t.body;
+  let author=document.createElement("p");author.className="small";author.textContent="Posted by "+t.name;
+  box.append(cat,title,body,author);area.append(box);
+ });
+}
+
+// =========================================
+// DORI LIVE AI
+// =========================================
+
+// Requires your backend from the previous update.
+// Expected response from /api/chat: { "answer": "..." }
+
+function addBubble(text,who="bot"){
+ let el=document.createElement("div");el.className="bubble "+who;el.textContent=text;
+ document.getElementById("chat").append(el);
+ el.scrollIntoView({block:"end",behavior:"smooth"});
+ return el;
+}
+function chatKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();askDori()}}
+function suggest(text){document.getElementById("chatInput").value=text;askDori()}
+function clearChat(){
+ chatHistory=[];
+ document.getElementById("chat").innerHTML="";
+ addBubble("Fresh start! What's on your mind? ✨");
+}
+async function askDori(){
+ if(busy)return;
+ let input=document.getElementById("chatInput");
+ let text=input.value.trim();if(!text)return;
+ input.value="";
+ addBubble(text,"me");
+ chatHistory.push({role:"user",content:text});
+ if(!API_URL){
+  addBubble("I'm ready to become your live AI assistant! But my AI backend hasn't been connected yet. Once you connect it, I can answer questions, research topics and discuss memes. ✨");
+  chatHistory.pop();
+  return;
+ }
+ busy=true;
+ let typing=addBubble("DORI is thinking...");
+ try{
+  let r=await fetch(API_URL+"/api/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   credentials:"include",body:JSON.stringify({messages:chatHistory.slice(-20)})
+  });
+  let d=await r.json();
+  if(!r.ok)throw Error(d.error||"DORI couldn't respond.");
+  let answer=d.answer||d.output||d.text;
+  if(!answer)throw Error("No answer received.");
+  typing.textContent=answer;
+  chatHistory.push({role:"assistant",content:answer});
+ }catch(e){typing.textContent="I couldn't connect right now: "+e.message;chatHistory.pop()}
+ finally{busy=false}
+}
+
+// =========================================
+// AI IMAGE GENERATION
+// =========================================
+
+async function generateImage(){
+ let prompt=document.getElementById("imagePrompt").value.trim();
+ let message=document.getElementById("imageMessage");
+ let result=document.getElementById("imageResult");
+ if(!prompt){message.textContent="Describe your picture first.";return}
+ if(!API_URL){message.textContent="Connect your AI backend to enable image generation.";return}
+ let button=document.getElementById("imageButton");
+ button.disabled=true;button.textContent="Creating...";
+ message.textContent="DORI is creating your image...";
+ result.innerHTML="";
+ try{
+  let r=await fetch(API_URL+"/api/image",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   credentials:"include",body:JSON.stringify({prompt})
+  });
+  let d=await r.json();
+  if(!r.ok)throw Error(d.error||"Generation failed.");
+  let src=d.image||d.imageUrl||d.url;
+  if(!src)throw Error("No image was returned.");
+  let img=document.createElement("img");img.src=src;img.className="studio-preview";
+  img.alt="DORI generated picture";
+  let link=document.createElement("a");link.href=src;link.download="dori-picture.png";
+  link.textContent="↓ Save picture";link.style.display="block";link.style.color="var(--purple)";
+  result.append(img,link);message.textContent="Your picture is ready! ✨";
+ }catch(e){message.textContent=e.message}
+ finally{button.disabled=false;button.textContent="✦ Generate picture"}
+}
+
+// =========================================
+// SETTINGS + UTILITIES
+// =========================================
+
+function saveSetting(){
+ localStorage.setItem("doomer_age_preference",document.getElementById("ageSetting").value);
+ toast("Preference saved.");
+}
+function toast(text){
+ let t=document.getElementById("toast");t.textContent=text;t.classList.remove("hidden");
+ setTimeout(()=>t.classList.add("hidden"),2500);
+}
+
+// Restore demo session
+try{
+ let saved=JSON.parse(localStorage.getItem("doomer_user")||"null");
+ if(saved){user=saved;openApp()}else goWelcome();
+}catch(e){goWelcome()}
+
+document.getElementById("ageSetting").value=localStorage.getItem("doomer_age_preference")||"13-15";
+renderForums();
+</script>
+</body>
+</html>
