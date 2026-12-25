@@ -6,6 +6,8 @@ const rateLimit = require("express-rate-limit");
 const OpenAI = require("openai");
 
 const app = express();
+app.set("trust proxy", 1);
+
 const PORT = process.env.PORT || 10000;
 
 const openai = new OpenAI({
